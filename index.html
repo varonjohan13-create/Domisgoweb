@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="DOMISGO — Domicilios rápidos y seguros en Ibagué. Solicita domicilio fácil y rápido por WhatsApp." />
+  <title>DOMISGO | Domicilios en Ibagué</title>
+  <style>
+    :root {
+      --brand:#0b5ed7;
+      --bg:#f0f6ff;
+      --card:#ffffff;
+      --muted:#555;
+      --radius:12px;
+    }
+    html,body{height:100%}
+    body { font-family: Arial, sans-serif; background:var(--bg); margin:0; padding:0; -webkit-font-smoothing:antialiased }
+    header { background:var(--brand); color:#fff; padding:20px; text-align:center }
+    main { padding:20px; max-width:680px; margin:20px auto }
+    .card { background:var(--card); padding:20px; border-radius:var(--radius); box-shadow:0 6px 18px rgba(11,94,215,0.08); margin-bottom:20px }
+    label { display:block; font-weight:600; margin-top:10px }
+    input, select, button { width:100%; padding:12px; margin-top:8px; border-radius:8px; border:1px solid #d0d7e6; box-sizing:border-box }
+    input:focus, select:focus, button:focus { outline:3px solid rgba(11,94,215,0.12) }
+    button { background:var(--brand); color:#fff; border:none; font-size:16px; cursor:pointer }
+    button[disabled] { opacity:0.6; cursor:not-allowed }
+    .total { font-size:20px; font-weight:bold; color:var(--brand); text-align:center; margin-top:10px }
+    footer { text-align:center; font-size:13px; color:var(--muted); padding:15px }
+    .meta { font-size:13px; color:#2b4f82; margin-top:6px }
+    @media (max-width:520px){ main{padding:14px} .card{padding:16px} }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DOMISGO</h1>
+    <p>Domicilios rápidos y seguros en Ibagué</p>
+    <p class="meta">🕖 7:00 a.m. – 9:00 p.m.</p>
+  </header>
+
+  <main>
+    <div class="card" role="region" aria-labelledby="pedido-title">
+      <h2 id="pedido-title">Solicitar domicilio</h2>
+
+      <form id="pedidoForm">
+        <label for="origen">Dirección de recogida</label>
+        <input id="origen" name="origen" type="text" placeholder="Ej. Calle 10 #4-30" required />
+
+        <label for="destino">Dirección de entrega</label>
+        <input id="destino" name="destino" type="text" placeholder="Ej. Carrera 5 #12-45" required />
+
+        <label for="zona">Zona / Distancia</label>
+        <select id="zona" name="zona" aria-describedby="zona-help">
+          <option value="6000">Zona 1 (0 – 3 km) – $6.000</option>
+          <option value="8000">Zona 2 (3 – 6 km) – $8.000</option>
+          <option value="10000">Zona 3 (6 – 10 km) – $10.000</option>
+        </select>
+
+        <label for="servicio">Tipo de servicio</label>
+        <select id="servicio" name="servicio">
+          <option value="0">Domicilio normal</option>
+          <option value="3000">Domicilio express (+$3.000)</option>
+          <option value="6000">Trámites / diligencias (+$6.000)</option>
+          <option value="1000">Recogida en tienda (+$1.000)</option>
+        </select>
+
+        <div class="total" id="total" aria-live="polite">Total: $6.000</div>
+
+        <button id="submitBtn" type="submit">Pagar y solicitar domicilio</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    © 2026 DOMISGO – Ibagué | <a href="tel:+573104230683">WhatsApp / Tel: 310 423 06 83</a>
+  </footer>
+
+  <noscript>
+    <div style="max-width:680px;margin:12px auto;background:#fff;padding:12px;border-radius:8px;text-align:center;">
+      JavaScript está deshabilitado. Para solicitar un domicilio, activa JavaScript o envía un WhatsApp al <a href="https://wa.me/573104230683">310 423 06 83</a>.
+    </div>
+  </noscript>
+
+<script>
+  // Elementos
+  const zona = document.getElementById('zona');
+  const servicio = document.getElementById('servicio');
+  const totalDiv = document.getElementById('total');
+  const origen = document.getElementById('origen');
+  const destino = document.getElementById('destino');
+  const form = document.getElementById('pedidoForm');
+  const submitBtn = document.getElementById('submitBtn');
+
+  function formatCurrency(n) {
+    return n.toLocaleString('es-CO');
+  }
+
+  function calcular() {
+    const z = parseInt(zona.value) || 0;
+    const s = parseInt(servicio.value) || 0;
+    let total = z + s;
+    const hora = new Date().getHours();
+    // Recargo entre 19:00 y 20:59
+    if (hora >= 19 && hora < 21) total += 2000;
+    totalDiv.innerText = 'Total: $' + formatCurrency(total);
+    return total;
+  }
+
+  // Actualizar cuando cambien selectores
+  zona.addEventListener('change', calcular);
+  servicio.addEventListener('change', calcular);
+
+  // Validación mínima
+  function camposValidos() {
+    return origen.value.trim().length >= 3 && destino.value.trim().length >= 3;
+  }
+
+  function crearMensaje(total) {
+    // usar encodeURIComponent para evitar problemas en la URL
+    const lines = [
+      '🟦 NUEVO PEDIDO DOMISGO',
+      '📍 Recogida: ' + origen.value.trim(),
+      '📍 Entrega: ' + destino.value.trim(),
+      '💰 Total: $' + formatCurrency(total),
+      '⏱️ Horario: 7:00 a.m. – 9:00 p.m.'
+    ];
+    return encodeURIComponent(lines.join('\n'));
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!camposValidos()) {
+      alert('Por favor completa las direcciones de recogida y entrega (mínimo 3 caracteres).');
+      return;
+    }
+    submitBtn.disabled = true;
+    const total = calcular();
+    const mensaje = crearMensaje(total);
+    // Abrir en nueva pestaña para no perder la página
+    const waUrl = 'https://wa.me/573104230683?text=' + mensaje;
+    window.open(waUrl, '_blank', 'noopener');
+    // re-habilitar botón después de 1.2s (evita doble envío accidental)
+    setTimeout(() => submitBtn.disabled = false, 1200);
+  });
+
+  // Calcular inicial
+  calcular();
+</script>
+</body>
+</html>
